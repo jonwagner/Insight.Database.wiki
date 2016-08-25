@@ -33,4 +33,4 @@ Or:
 	// at some point in application startup...
 	MySqlInsightDbProvider.RegisterProvider();
 
-See [[Insight and Data Providers]] for the list of providers.
+See [[Insight and Data Providers]] for the list of providers.  And see [[Hello World]] if you are ready to run some code.
