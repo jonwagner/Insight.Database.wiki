@@ -12,5 +12,5 @@ Before you can use Insight.Database with Sybase, you must first install and regi
 2. Add a reference to Sybase.AdoNet4.AseClient to your project.
 
 ## Known Issues ##
-.
+
 * Table-Valued Parameters are not supported.
