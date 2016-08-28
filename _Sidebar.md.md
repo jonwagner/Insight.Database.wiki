@@ -56,3 +56,4 @@
     * [[Strong Named Assemblies]]
     * [[Stored Procedures vs SQL Text]]
 * [[Supported Databases|Insight and Data Providers]]
+* Working with the Code
