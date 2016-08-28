@@ -35,16 +35,16 @@
     * [[Identity Inserts]]
     * [[Optimistic Concurrency]]
     * [[Transactions]]
-* Write Even Less Code
-    * [[Auto Interface Implementation]]
-    * [[Dynamic Database Calls]]
-    * [[Dynamic Objects]]
 * Data Types
     * [[Date-Based Data Types]]
     * [[Enums and Mapping]]
     * [[Linq Binary]]
     * [[Object Serialization]]
     * [[Xml Parameters and Results]]
+* Write Even Less Code
+    * [[Auto Interface Implementation]]
+    * [[Dynamic Database Calls]]
+    * [[Dynamic Objects]]
 * Performance & Speed
     * [[Async Commands and Queries]]
     * [[Bulk Copy with Objects]]
