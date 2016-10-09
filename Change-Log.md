@@ -1,5 +1,26 @@
 # Change Log #
 
+## v5.2.8 ##
+
+Bugfix release, with many thanks to Kevin Callahan, Bojan Resnik, Jaxel Rojas, and Keith Lawrence for fixes and testing.
+
+* FIX: Issue jonwagner/Insight.Database/#238:  ChildClass.ParentId should map to ParentClass.Id.  E.g. InvoiceLine.Invoice_ID -> Invoice.ID, MyClass.BeerId -> Beer.Id
+* FIX: Removes old type conversion code from childmapping. See Issue #266.
+* FIX: Fixing issue 265 - Allowing child list to map to parent with nullable ID
+* FIX: Refactors constructor creation for issue #257 - abstract class calling base constructor
+* Backwards compatible VS2015 debugger fix for v5.x.
+* FIX: #261 - Improve Oracle schema query performance
+* FIX: #258 - Enabled Insight to implement protected abstract methods.
+* FIX: #244 - Update nuspec file to point to Oracle.ManagedDataAccess
+
+## v5.2.7 ##
+* FIXED ISSUE #227 - ReliableConnetion retry should not hold open connections.
+
+## v5.2.6 ##
+* FIXED Issue #205 - updated to official Oracle Managed Provider
+* FIXED Issue #210 - Json serializer did not work on enumerable types
+* FIXED Issue #215 - retry with TVP would not send records to the database
+
 ## v5.2.5 ##
 
 * Added more meaningful error messages when providers are not found.
