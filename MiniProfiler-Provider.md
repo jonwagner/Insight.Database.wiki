@@ -16,6 +16,7 @@ Before you can use Insight.Database with MiniProfiler, you must first install an
 
 One technique to include SQL profiling is to add in the following extension
 
+```c#
 	/// <summary>
 	/// Syntax sugar for profiling using MiniProfiler.
 	/// </summary>
@@ -34,13 +35,15 @@ One technique to include SQL profiling is to add in the following extension
 				return sqlConnection;
 		}
 	}
-
+```
 Then you can change your code to look like:
 
+```c#
     // map a beer the stored procedure parameters (and profile it)
     Database
       .Connection()
       .Profiled()
       .Execute("InsertBeer", beer);
+```
 
 Alternatively, you can have the profiled connection injected for you automagically. We definitely recommend injecting it rather than manually wrapping it.
