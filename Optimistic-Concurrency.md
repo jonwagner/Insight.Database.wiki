@@ -20,28 +20,35 @@ If you want to do concurrency checking with Insight.Database, it's not that hard
 
 First, make your SQL raise an error when you detect a concurrency exception. By default, Insight.Database will look for the string 'CONCURRENCY CHECK' in your exception.
 
-	IF @@ROWCOUNT <> 0 BEGIN ROLLBACK; RAISERROR 'CONCURRENCY CHECK', 16, 1; END
-
+```sql
+IF @@ROWCOUNT <> 0 BEGIN ROLLBACK; RAISERROR 'CONCURRENCY CHECK', 16, 1; END
+```
 Then, wrap your connection in an OptimisticConnection:
 
-	var c = new OptimisticConnection(new SqlConnection(connectionString));
+```c#
+var c = new OptimisticConnection(new SqlConnection(connectionString));
+```
 
 When the connection gets an exception, it checks for the text 'CONCURRENCY CHECK' and throws an OptimisticConcurrencyException. You can catch it:
 
-	try
-	{
-		c.Execute("UpdateBeer", beer);
-	}
-	catch(OptimisticConcurrencyException ox)
-	{
-		// someone drank your beer
-	}
+```c#
+try
+{
+	c.Execute("UpdateBeer", beer);
+}
+catch(OptimisticConcurrencyException ox)
+{
+	// someone drank your beer
+}
+```
 
 ## Insight.Database.Schema ##
 
 If you are using Insight.Database.Schema and Autoprocs, you can enable Optimistic checks with the `Optimistic` flag:
 
-	-- AUTOPROC All,Optimistic tablename
+```sql
+-- AUTOPROC All,Optimistic tablename
+```
 
 ## Your Own Exceptions ##
 
