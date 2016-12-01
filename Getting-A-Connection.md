@@ -3,10 +3,10 @@ Insight is a set of extension methods that make working with database connection
 You can just create your connection the way you always have:
 
 ```c#
-	var connection= new SqlConnection(connectionString);
+var connection= new SqlConnection(connectionString);
 
-	// run a query right off the connection (this performs an auto-open/close)
-	connection.QuerySql("SELECT * FROM Beer");
+// run a query right off the connection (this performs an auto-open/close)
+connection.QuerySql("SELECT * FROM Beer");
 ```
 
 Insight also provides extensions for getting connections from your configuration objects.
@@ -16,10 +16,10 @@ Insight also provides extensions for getting connections from your configuration
 Converts a ConnectionStringSettings object to a SqlConnection.
 
 ```c#
-	ConnectionStringSettings database = ConfigurationManager.ConnectionStrings["MyDatabase"];
+ConnectionStringSettings database = ConfigurationManager.ConnectionStrings["MyDatabase"];
 
-	// run a query right off the connection (this performs an auto-open/close)
-	database.Connection().QuerySql("SELECT * FROM Beer");
+// run a query right off the connection (this performs an auto-open/close)
+database.Connection().QuerySql("SELECT * FROM Beer");
 ```
 
 ## DbConnectionStringBuilder.Connection ##
@@ -27,11 +27,11 @@ Converts a ConnectionStringSettings object to a SqlConnection.
 Converts a DbConnectionStringBuilder to a DbConnection. The type of connection is detected from the type of the builder.
 
 ```c#
-	SqlConnectionStringBuilder database = new SqlConnectionStringBuilder(connectionString);
-	// make other changes here
+SqlConnectionStringBuilder database = new SqlConnectionStringBuilder(connectionString);
+// make other changes here
 
-	// run a query right off the connection (this performs an auto-open/close)
-	database.Connection().QuerySql("SELECT * FROM Beer");
+// run a query right off the connection (this performs an auto-open/close)
+database.Connection().QuerySql("SELECT * FROM Beer");
 ```
 
 NEXT: [[Opening Connections]]
