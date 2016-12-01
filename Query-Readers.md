@@ -10,10 +10,12 @@ Each of the query readers can take an IRecordReader as a parameter. The record r
 
 The built-in readers can also be chained together to form complex structures. That's what the `Then` and `ThenChildren` methods do.
 
-	ListReader<Beer> lr = Query.Returns(Some<Beer>.Records);
-	RecordReader<Beer, Wine> rr = lr.Then(Some<Wine>.Records);
-	RecordReader<Beer, Wine> rr2 = rr.ThenChildren(Some<Glass>.Records);
-	
+```c#
+ListReader<Beer> lr = Query.Returns(Some<Beer>.Records);
+RecordReader<Beer, Wine> rr = lr.Then(Some<Wine>.Records);
+RecordReader<Beer, Wine> rr2 = rr.ThenChildren(Some<Glass>.Records);
+```	
+
 You can combine them into almost any structure you could need.
 
 ## Custom Query Readers ##
