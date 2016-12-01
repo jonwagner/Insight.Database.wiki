@@ -16,14 +16,18 @@ Setting the `commandBehavior` parameter allows you to change the behavior of com
 ## commandTimeout ##
 Setting `commandTimeout` changes the number of seconds that the command will wait before timing out.
 
-	// this could take an hour to brew...
-	var beer = Database.Query("BrewBeer", Parameters.Empty, commandTimeout: 60 * 60);
+```c#
+// this could take an hour to brew...
+var beer = Database.Query("BrewBeer", Parameters.Empty, commandTimeout: 60 * 60);
+```
 
 ## commandType ##
 Setting the `commandType` parameter allows you to change the CommandType that is being executed. If this is not specified, then `CommandType.StoredProcedure` is assumed. You won't use this often, because most methods that accept `commandType` also have an `XXXSql` method.
 
-	// notice that we use Query here, but change the CommandType
-	var beer = Database.Query("SELECT * FROM Beer", Parameters.Empty, commandType: CommandType.Text);
+```c#
+// notice that we use Query here, but change the CommandType
+var beer = Database.Query("SELECT * FROM Beer", Parameters.Empty, commandType: CommandType.Text);
+```
 
 ## inserted ##
 For Insert methods, this allows you to override the object that is being inserted. When Insight deserializes the results from an Insert method, it will write the results back to the object passed in as the `inserted` parameter. By default, Insight assumes that the object passed in as the `parameters` parameter.  See [[Identity Inserts]] for more information about Insert queries.
@@ -43,14 +47,16 @@ For Dynamic Database Calls, this allows you to specify the type of object you wa
 ## transaction ##
 If you are executing commands within an IDbTransaction, pass in the transaction so that the commands can participate the transaction. If you are using this, then you probably need to manage the connection's lifecycle manually.
 
-	static void Parameter_Transaction()
+```c#
+static void Parameter_Transaction()
+{
+	using (SqlConnection connection = Database.Open())
+	using (SqlTransaction t = connection.BeginTransaction())
 	{
-		using (SqlConnection connection = Database.Open())
-		using (SqlTransaction t = connection.BeginTransaction())
-		{
-			Beer beer = new Beer("Sly Fox IPA");
-			connection.Execute("InsertBeer", beer, transaction: t);
+		Beer beer = new Beer("Sly Fox IPA");
+		connection.Execute("InsertBeer", beer, transaction: t);
 
-			// without a commit this rolls back
-		}
+		// without a commit this rolls back
 	}
+}
+```
