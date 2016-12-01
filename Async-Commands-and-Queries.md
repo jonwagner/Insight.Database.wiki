@@ -23,21 +23,25 @@ Most of the Insight extension methods have an asynchronous version that ends in 
 
 You can execute a command and get a task back that represents the completion of the call:
 
-	public Task<int> InsertBeer(Beer beer)
-	{
-		return Database.Connection().ExecuteAsync("InsertBeer", beer);
-	}
+```c#
+public Task<int> InsertBeer(Beer beer)
+{
+	return Database.Connection().ExecuteAsync("InsertBeer", beer);
+}
+```
 
 This also works with ExecuteSqlAsync.
 
 In .NET 4.5, you can use this with the async/await pattern for easy full-async methods. This method inserts a new beer and returns its ID.
 
-	public async Task<int> InsertBeer(Beer beer)
-	{
-		var results = await Database.Connection().InsertAsync("InsertBeer", beer);
+```c#
+public async Task<int> InsertBeer(Beer beer)
+{
+	var results = await Database.Connection().InsertAsync("InsertBeer", beer);
 
-		return results.First().ID;
-	}
+	return results.First().ID;
+}
+```
 
 ## Performance Notes ##
 
