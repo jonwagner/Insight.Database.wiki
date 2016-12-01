@@ -22,37 +22,41 @@ Start with a standard MVC4 Application. Use a wizard.
 
 Make sure your connection string is set in web.config. Note that we specify a providerName on the connection string. It tells the runtime code how to make the proper connection type.
 
-	<connectionStrings>
-		<add name="DefaultConnection" connectionString="Data Source = .; Trusted_Connection = true"
-			 providerName="System.Data.SqlClient" />
-	</connectionStrings>
+```xml
+<connectionStrings>
+	<add name="DefaultConnection" connectionString="Data Source = .; Trusted_Connection = true"
+		 providerName="System.Data.SqlClient" />
+</connectionStrings>
+```
 
 Let's assume you want to put your database code in your controller. You could also put it in a business object or service.
 
 In the controller constructor, we use the connection string settings and convert that to a DbConnection. Later in the action, we use the connection to execute some SQL or to convert it to an interface to call directly.
 
-	public class HomeController : Controller
+```c#
+public class HomeController : Controller
+{
+	private IDbConnection _connection;
+
+	public HomeController()
 	{
-		private IDbConnection _connection;
-
-		public HomeController()
-		{
-			_connection = System.Configuration.ConfigurationManager
-				.ConnectionStrings["DefaultConnection"]
-				.Connection();
-		}
-
-		public ActionResult Index()
-		{
-			_connection.ExecuteSql("SELECT x = 1");
-			_connection.ExecuteSql("SELECT y = @foo", new { foo = "bar" });
-
-			var repo = _connection.As<IMyRepository>();
-			repo.SelectBeer("ipa");
-
-			return View();
-		}
+		_connection = System.Configuration.ConfigurationManager
+			.ConnectionStrings["DefaultConnection"]
+			.Connection();
 	}
+
+	public ActionResult Index()
+	{
+		_connection.ExecuteSql("SELECT x = 1");
+		_connection.ExecuteSql("SELECT y = @foo", new { foo = "bar" });
+
+		var repo = _connection.As<IMyRepository>();
+		repo.SelectBeer("ipa");
+
+		return View();
+	}
+}
+```
 
 Install Glimpse.Ado from Package Manager Console. This will also install the Glimpse core features.
 
@@ -66,7 +70,9 @@ Unfortunately at this point, Insight will yell at you and tell you that it doesn
 
 Then in your startup code, say Global.asax.cs, register the provider:
 
-	GlimpseInsightDbProvider.RegisterProvider();
+```c#
+GlimpseInsightDbProvider.RegisterProvider();
+```
 
 Now Insight will know how to get at the real DbConnection inside of a GlimpseDbConnection and everyone will be happy. The nice part is that we didn't need to change any of our application code to make Insight and Glimpse work together.
 
@@ -76,26 +82,28 @@ If you aren't using ConfigurationManager.ConnectionStrings to automatically crea
 
 Here, we are injecting an actual connection into the controller:
 
-	public class HomeController : Controller
+```c#
+public class HomeController : Controller
+{
+	private IDbConnection _connection;
+
+	public HomeController([Inject] connection)
 	{
-		private IDbConnection _connection;
-
-		public HomeController([Inject] connection)
-		{
-			_connection = connection;
-		}
-
-		public ActionResult Index()
-		{
-			_connection.ExecuteSql("SELECT x = 1");
-			_connection.ExecuteSql("SELECT y = @foo", new { foo = "bar" });
-
-			return View();
-		}
+		_connection = connection;
 	}
 
-	// in your setup code
-	Kernel.Bind<IDbConnection>().To(new SqlConnection(connectionString));
+	public ActionResult Index()
+	{
+		_connection.ExecuteSql("SELECT x = 1");
+		_connection.ExecuteSql("SELECT y = @foo", new { foo = "bar" });
+
+		return View();
+	}
+}
+
+// in your setup code
+Kernel.Bind<IDbConnection>().To(new SqlConnection(connectionString));
+```
 
 Now we have to wrap the SqlConnection in a GlimpseDbConnection before we inject it:
 
@@ -103,28 +111,32 @@ Now we have to wrap the SqlConnection in a GlimpseDbConnection before we inject 
 
 This isn't so bad as long as there is a central place you create your connections. For example, if you only inject repositories into your controllers:
 
-	public class HomeController : Controller
+```c#
+public class HomeController : Controller
+{
+	private IMyRepository _repo;
+
+	public HomeController([Inject] repo)
 	{
-		private IMyRepository _repo;
-
-		public HomeController([Inject] repo)
-		{
-			_repo = repo;
-		}
-
-		public ActionResult Index()
-		{
-			var beer = _repo.SelectBeer("ipa");
-
-			return View();
-		}
+		_repo = repo;
 	}
 
-	// your setup code has this:
-	Kernel.Bind<IMyRepository>().To(new SqlConnection(connectionString).As<IMyRepository>());
+	public ActionResult Index()
+	{
+		var beer = _repo.SelectBeer("ipa");
+
+		return View();
+	}
+}
+
+// your setup code has this:
+Kernel.Bind<IMyRepository>().To(new SqlConnection(connectionString).As<IMyRepository>());
+```
+
 
 All you would need to do is wrap your SqlConnection in a GlimpseDbConnection. It's probably wise to use a level of indirection:
 
-	Kernel.Bind<DbConnection>().To(new SqlConnection(connectionString));
-	Kernel.Bind<IMyRepository>().To(Kernel.Get<DbConnection>().As<IMyRepository>());
-
+```c#
+Kernel.Bind<DbConnection>().To(new SqlConnection(connectionString));
+Kernel.Bind<IMyRepository>().To(Kernel.Get<DbConnection>().As<IMyRepository>());
+```
