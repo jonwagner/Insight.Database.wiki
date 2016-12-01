@@ -2,38 +2,44 @@ Sometimes you want to execute multiple statements in a transaction. We recommend
 
 You also need to pass the transaction into each database call.
 
-	using (var c = connectionString.Open())
-	using (var tx = connection.BeginTransaction())
-	{
-		c.Execute("InsertBeer", beer, transaction: tx);
-		c.Execute("InsertBeer", beer, transaction: tx);
-		c.Commit();
-	}
+```c#
+using (var c = connectionString.Open())
+using (var tx = connection.BeginTransaction())
+{
+	c.Execute("InsertBeer", beer, transaction: tx);
+	c.Execute("InsertBeer", beer, transaction: tx);
+	c.Commit();
+}
+```
 
 ## Using OpenWithTransaction ##
 
 I hate code, so when I saw this, I set out to eliminate the extra bits. Calling OpenWithTransaction will open the connection AND start a transaction. It will also automatically pass the transaction to all of your database calls.
 
-	using (var c = connectionString.OpenWithTransaction())
-	{
-		c.Execute("InsertBeer", beer);
-		c.Execute("InsertBeer", beer);
-		c.Commit();
-	}
+```c#
+using (var c = connectionString.OpenWithTransaction())
+{
+	c.Execute("InsertBeer", beer);
+	c.Execute("InsertBeer", beer);
+	c.Commit();
+}
+```
 
 ## Using OpenWithTransaction and Async ##
 
 You can also do this in an async method.
 
-	public async Task InsertWithTransaction()
+```c#
+public async Task InsertWithTransaction()
+{
+	using (var c = await connectionString.OpenWithTransactionAsync())
 	{
-		using (var c = await connectionString.OpenWithTransactionAsync())
-		{
-			await c.ExecuteAsync("InsertBeer", beer);
-			await c.ExecuteAsync("InsertBeer", beer);
-			c.Commit();
-		}
+		await c.ExecuteAsync("InsertBeer", beer);
+		await c.ExecuteAsync("InsertBeer", beer);
+		c.Commit();
 	}
+}
+```
 
 Notes: 
 
@@ -44,20 +50,22 @@ Notes:
 
 If you use Insight for [[Auto Interface Implementation]], you should make your interface extend IDbConnection and IDbTransaction. Then you get type safety on your interface:
 
-	public interface IBeerRepository : IDbConnection, IDbTransaction
-	{
-		void InsertBeer(Beer beer);
-		Task InsertBeerAsync(Beer beer);
-	}
+```c#
+public interface IBeerRepository : IDbConnection, IDbTransaction
+{
+	void InsertBeer(Beer beer);
+	Task InsertBeerAsync(Beer beer);
+}
 
-	public async Task InsertWithTransaction()
+public async Task InsertWithTransaction()
+{
+	using (var c = await connectionString.OpenWithTransactionAsAsync<IBeerRepository>())
 	{
-		using (var c = await connectionString.OpenWithTransactionAsAsync<IBeerRepository>())
-		{
-			await c.InsertBeerAsync(beer);
-			await c.InsertBeerAsync(beer);
-			c.Commit();
-		}
+		await c.InsertBeerAsync(beer);
+		await c.InsertBeerAsync(beer);
+		c.Commit();
 	}
+}
+```
 
 [[Lists of Objects as Parameters]] - BACK || NEXT- [[Optimistic Concurrency]]
