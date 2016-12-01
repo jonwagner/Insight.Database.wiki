@@ -13,20 +13,25 @@ Notes:
 Opens the connection and returns it so you can chain your methods.
 This is handy in a `using` statement when you want to create a connection and open it.
 
+```c#
 	using (var c = new SqlConnection(connectionString).OpenConnection())
 	{
 		// do stuff...
 		c.QuerySql("SELECT * FROM Beer", Parameters.Empty);
 	}
+```
 
 Or start using the connection immediately...
 
+```c#
 	SqlConnection c = new SqlConnection(connectionString);
 	c.OpenConnection().ExecuteSql("DELETE FROM Beer", Parameters.Empty); // nooooooo....
+```
 
 ## ConnectionStringSettings.Open ##
 Converts a ConnectionStringSettings object to a SqlConnection and opens it.
 
+```c#
 	ConnectionStringSettings database = ConfigurationManager.ConnectionStrings["MyDatabase"];
 
 	// get an open connection from the ConnectionStringSettings
@@ -34,10 +39,12 @@ Converts a ConnectionStringSettings object to a SqlConnection and opens it.
 	{
 		c.QuerySql("SELECT * FROM Beer", Parameters.Empty);
 	}
+```
 
 ## DbConnectionStringBuilder.Open / OpenAsync ##
 Converts a DbConnectionStringBuilder to a DbConnection and opens it. The type of connection is detected from the type of the builder.
 
+```c#
 	SqlConnectionStringBuilder database = new SqlConnectionStringBuilder(connectionString);
 	// make other changes here
 
@@ -46,10 +53,12 @@ Converts a DbConnectionStringBuilder to a DbConnection and opens it. The type of
 	{
 		c.QuerySql("SELECT * FROM Beer", Parameters.Empty);
 	}
+```
 
 ## DbConnectionStringBuilder.OpenWithTransaction / OpenWithTransactionAsync ##
 Converts a DbConnectionStringBuilder to a DbConnection, opens it and begins a new transaction. The transaction should be committed before disposal. Note that in this case, Insight will automatically propagate the transaction to all calls made to the connection.
 
+```c#
 	SqlConnectionStringBuilder database = new SqlConnectionStringBuilder(connectionString);
 	// make other changes here
 
@@ -63,3 +72,4 @@ Converts a DbConnectionStringBuilder to a DbConnection, opens it and begins a ne
 		// don't forget to commit it
 		c.Commit();
 	}
+```
