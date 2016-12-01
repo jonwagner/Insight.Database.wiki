@@ -9,26 +9,29 @@ There are several implementations:
 
 By default, when you specify a One-To-One mapping, Insight automatically breaks up the recordset into objects, then assembles them for you.
 
-	CREATE TABLE Servings
-	(
-		[When] [datetime]
-		[BeerName] [varchar](32),
-		[GlassName] [varchar](32)
-	)
+```sql
+CREATE TABLE Servings
+(
+	[When] [datetime]
+	[BeerName] [varchar](32),
+	[GlassName] [varchar](32)
+)
 
-	CREATE PROCEDURE GetServings
-	AS
-		SELECT [When], b.*, g.*
-			FROM Servings s
-			JOIN Beer b ON (s.BeerName = b.Name)
-			JOIN Glasses g ON (s.GlassName = g.Name)
-
-	class Serving
-	{
-		public DateTime When;
-		public Beer Beer;
-		public Glass Glass;
-	}
+CREATE PROCEDURE GetServings
+AS
+	SELECT [When], b.*, g.*
+		FROM Servings s
+		JOIN Beer b ON (s.BeerName = b.Name)
+		JOIN Glasses g ON (s.GlassName = g.Name)
+```
+```c#
+class Serving
+{
+	public DateTime When;
+	public Beer Beer;
+	public Glass Glass;
+}
+```
 
 When you do any of the following, you get the default automapping:
 
@@ -36,14 +39,16 @@ When you do any of the following, you get the default automapping:
 2. In the generic parameters of the Query or ToList methods: `Query<Type1, Type2, Type3..>`.
 3. Passing a OneToOne object to Query.
 
-	[Recordset(typeof(Serving), typeof(Beer))]
-	class Serving
-	...
+```c#
+[Recordset(typeof(Serving), typeof(Beer))]
+class Serving
+...
 
-	var list = connection.Query<Serving, Beer>(...
+var list = connection.Query<Serving, Beer>(...
 
-	var list = connection.Query(...
-		Query.Returns(OneToOne<Serving, Beer>);
+var list = connection.Query(...
+	Query.Returns(OneToOne<Serving, Beer>);
+```
 
 ## Splitting up the Columns ##
 
@@ -60,16 +65,20 @@ Note that you can repeat types if you return multiple objects of a given type. S
 
 If you don't like the way Insight divides up the columns, you can override it. Create your own instance of `OneToOne<>`, and specify the idColumns:
 
-	var mapping = new OneToOne<Serving, Beer>(splitColumns: new Dictionary<Type, string>()
-	{
-		{ typeof(Serving), "ServingID"},
-		{ typeof(Beer), "BeerID" }
-	});
+```c#
+var mapping = new OneToOne<Serving, Beer>(splitColumns: new Dictionary<Type, string>()
+{
+	{ typeof(Serving), "ServingID"},
+	{ typeof(Beer), "BeerID" }
+});
+```
 
 Then pass your own mapping into Query.Returns:
 
-	var list = connection.Query(...
-		Query.Returns(mapping);
+```c#
+var list = connection.Query(...
+	Query.Returns(mapping);
+```
 
 ## Assembling the Object Graph ##
 
@@ -84,17 +93,21 @@ Now we have a set of objects for the row. In this case a Serving, a Beer, and a 
 
 If you don't like the way Insight assembles the object, you can teach it:
 
-	var mapping = new OneToOne<Serving, Beer>(callback: (s, b) => s.Beer = b);
+```c#
+var mapping = new OneToOne<Serving, Beer>(callback: (s, b) => s.Beer = b);
+```
 
 AsEnumerable<T> also accepts a callback Action. The Action gets one parameter per deserialized type. This is your opportunity to wire up the object references yourself.
 
-	var reader = connection.GetReader(....);
-	List<Serving> servings = reader.AsEnumerable<Serving, Beer, Glass>(
-		callback: (Serving s, Beer b, Glass g) =>
-		{
-			s.Beer = b;
-			s.Glass = g;
-		});
+```c#
+var reader = connection.GetReader(....);
+List<Serving> servings = reader.AsEnumerable<Serving, Beer, Glass>(
+	callback: (Serving s, Beer b, Glass g) =>
+	{
+		s.Beer = b;
+		s.Glass = g;
+	});
+```
 
 The callback is an Action, not a Function. The returned object is always the first object. You just have a chance to resolve the references in the method. Note that any objects not linked to the main object will be thrown away.
 
@@ -102,44 +115,48 @@ The callback is an Action, not a Function. The returned object is always the fir
 
 Let's say you have a switch field and you want to return a different class depending on the field. You can use the `MultiReader` class to tell Insight how to deserialize individual records.
 
-	var mr = new MultiReader<MyClass>(
-		reader =>
+```c#
+var mr = new MultiReader<MyClass>(
+	reader =>
+	{
+		switch ((string)reader["Type"])
 		{
-			switch ((string)reader["Type"])
-			{
-				default:
-				case "a":
-					return OneToOne<MyClassA>.Records;
-				case "b":
-					return OneToOne<MyClassB>.Records;
-			}
-		});
+			default:
+			case "a":
+				return OneToOne<MyClassA>.Records;
+			case "b":
+				return OneToOne<MyClassB>.Records;
+		}
+	});
 
-	var results = Connection().QuerySql(
-		"SELECT [Type]='a', A=1, B=NULL UNION SELECT [Type]='b', A=NULL, B=2", Parameters.Empty, Query.Returns(mr));
+var results = Connection().QuerySql(
+	"SELECT [Type]='a', A=1, B=NULL UNION SELECT [Type]='b', A=NULL, B=2", Parameters.Empty, Query.Returns(mr));
+```
 
 ## PostProcessing Records ##
 
 Similarly, you can use the `PostProcessRecordReader` to make additional changes to each record as its read.
  
-		[Test]
-		public void PostProcessCanReadFieldsInAnyOrder()
+ ```c#
+[Test]
+public void PostProcessCanReadFieldsInAnyOrder()
+{
+	var pr = new PostProcessRecordReader<MyClassA>(
+		(reader, a) =>
 		{
-			var pr = new PostProcessRecordReader<MyClassA>(
-				(reader, a) =>
-				{
-					// after A is read, look at the reader and make more changes
-					if (reader["Type"].ToString() == "a")
-						a.A = 9;
-					return a;
-				});
+			// after A is read, look at the reader and make more changes
+			if (reader["Type"].ToString() == "a")
+				a.A = 9;
+			return a;
+		});
 
-			var results = Connection().QuerySql("SELECT [Type]='a', A=1, B=NULL", Parameters.Empty, Query.Returns(pr));
+	var results = Connection().QuerySql("SELECT [Type]='a', A=1, B=NULL", Parameters.Empty, Query.Returns(pr));
 
-			Assert.AreEqual(1, results.Count);
-			Assert.IsTrue(results[0] is MyClassA);
-			Assert.AreEqual(9, ((MyClassA)results[0]).A);
-		}
+	Assert.AreEqual(1, results.Count);
+	Assert.IsTrue(results[0] is MyClassA);
+	Assert.AreEqual(9, ((MyClassA)results[0]).A);
+}
+```
 
 ## Custom IRecordReaders ##
 
@@ -149,22 +166,26 @@ The most common use for this is when you don't have a default constructor for yo
 
 The easiest way to do this is to use the `CustomRecordReader<T>` class:
 
-	// create a reader that manually reads the record
-	private static CustomRecordReader<TestChild> _reader = new CustomRecordReader<TestChild>(
-		r => new TestChild((int)r["ChildA"], (int)r["ChildB"])
-	);
+```c#
+// create a reader that manually reads the record
+private static CustomRecordReader<TestChild> _reader = new CustomRecordReader<TestChild>(
+	r => new TestChild((int)r["ChildA"], (int)r["ChildB"])
+);
 
-	// pass the reader into any of the query definition methods
-	var results = Connection().QuerySql("SELECT ID=1; SELECT ParentID=1, ChildA=2, ChildB=3", null,
-		Query.Returns(Some<TestParent>.Records)
-			.ThenChildren(reader);
+// pass the reader into any of the query definition methods
+var results = Connection().QuerySql("SELECT ID=1; SELECT ParentID=1, ChildA=2, ChildB=3", null,
+	Query.Returns(Some<TestParent>.Records)
+		.ThenChildren(reader);
+```
 
 You can also use an inline reader if you want:
 
-	// pass the reader into any of the query definition methods
-	var results = Connection().QuerySql("SELECT ID=1; SELECT ParentID=1, ChildA=2, ChildB=3", null,
-		Query.Returns(Some<TestParent>.Records)
-			.ThenChildren(CustomRecordReader<TestChild>.Read(r => new TestChild((int)r["ChildA"], (int)r["ChildB"]));
+```c#
+// pass the reader into any of the query definition methods
+var results = Connection().QuerySql("SELECT ID=1; SELECT ParentID=1, ChildA=2, ChildB=3", null,
+	Query.Returns(Some<TestParent>.Records)
+		.ThenChildren(CustomRecordReader<TestChild>.Read(r => new TestChild((int)r["ChildA"], (int)r["ChildB"]));
+```
 
 NOTE: Insight turns on sequential reads, so you have to read the fields in order or use the `CachedDbDataReader` class.
 
