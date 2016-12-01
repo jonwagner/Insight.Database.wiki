@@ -4,30 +4,38 @@ A best practice for coding is to create interface boundaries between parts of yo
 
 Not any more! Insight will now generate the code to call the database for you. First, write your procedures:
 
+```sql
 	CREATE PROC InsertBeer @type varchar(128), @description varchar(128) AS
 		INSERT INTO Beer (Type, Description) OUTPUT inserted.ID
 			VALUES (@type, @description)
 	GO
 	CREATE PROC GetBeerByType @type [varchar] AS SELECT * FROM Beer WHERE Type = @type 
 	GO
+```
 
 Create an interface to match your stored procedures:
 
+```c#
 	public interface IBeerRepository
 	{
 		void InsertBeer(Beer beer);
 		IList<Beer> GetBeerByType(string type);
 	}
+```
 
 Then you convert your DbConnection, DbConnectionStringBuilder or ConnectionStringSettings to your interface with the As extension methods:
 
+```c#
 	DbConnection c = new SqlConnection(connectionString);
 	IBeerRepository i = c.As<IBeerRepository>();
+```
 
 Insight implements the interface for you automatically, and you can just call the method, with full type-safety and full performance of IL-generated code:
 
+```c#
 	i.InsertBeer(b);
 	var results = i.GetBeerByType("ipa");
+```
 
 ## Method Mapping ##
 
@@ -45,12 +53,14 @@ When generating the implementation of the interface, Insight uses the DbConnecti
 
 Example:
 
-	CREATE PROC InsertBeer(...) AS INSERT INTO Beer () OUTPUT Inserted.ID ...
+```sql
+CREATE PROC InsertBeer(...) AS INSERT INTO Beer () OUTPUT Inserted.ID ...
+```
+```c#
+void InsertBeer(Beer b); // this returns void, so the inserted id is merged onto your object
 
-	void InsertBeer(Beer b); // this returns void, so the inserted id is merged onto your object
-
-    int InsertBeer(Beer b); // this returns int, so the inserted id is returned from the function
-
+int InsertBeer(Beer b); // this returns int, so the inserted id is returned from the function
+```
 
 For methods that return Task, Insight uses the same rules as above, but the methods are called asynchronously:
 
@@ -63,7 +73,9 @@ For asynchronous methods, Insight will also automatically remove the word "Async
 
 Note that when using Insert/Upsert, the result set will automatically be merged into the object that is the first parameter in the method call. This lets you do:
 
-	i.InsertBeer(b);
+```c#
+i.InsertBeer(b);
+```
 
 and have the ID sent back into the object `b`.
 
@@ -73,27 +85,35 @@ Parameters are mapped the same way that they would be sent to the appropriate ex
 
 Here's one way to map an interface method to a procedure:
 
-	CREATE PROC MyProc(@a int, @b varchar(50), @c varchar(50)) AS SELECT * FROM Beer...
-
-	IList<Beer> MyProc(int a, string b, string c);
+```sql
+CREATE PROC MyProc(@a int, @b varchar(50), @c varchar(50)) AS SELECT * FROM Beer...
+```
+```c#
+IList<Beer> MyProc(int a, string b, string c);	
+```
 
 When binding parameters, Insight will automatically peek inside any class you pass to it:
 
+```sql
 	CREATE PROC MyProc(@a int, @b varchar(50), @c varchar(50)) AS SELECT * FROM Beer...
+```
+```c#
+class Selector {
+	public int a;
+	public string b; 
+}
 
-	class Selector {
-		public int a;
-		public string b; 
-	}
-
-	// here, s.a and s.b are mapped to @a and @b, respectively, and c is mapped to @c 
-	IList<Beer> MyProc(Selector s, string c);
+// here, s.a and s.b are mapped to @a and @b, respectively, and c is mapped to @c 
+IList<Beer> MyProc(Selector s, string c);
+```
 	
 You can disable this feature with the `BindChildrenFor` attribute.
 
-	// @a and @b are not bound!
-	[BindChildrenFor(BindFor.None)]
-	IList<Beer> MyProc(Selector s, string c);
+```c#
+// @a and @b are not bound!
+[BindChildrenFor(BindFor.None)]
+IList<Beer> MyProc(Selector s, string c);
+```
 
 See [[Query Parameter Mapping]] for more details on parameter mapping.
 
@@ -101,10 +121,12 @@ See [[Query Parameter Mapping]] for more details on parameter mapping.
 
 You can get output parameters back from your Stored Procedure. Just use a ref or out parameter for your method:
 
-	public interface IBeerRepository
-	{
-		void UpdateBeer(string type, decimal price, out int recordsAffected);
-	}
+```c#
+public interface IBeerRepository
+{
+	void UpdateBeer(string type, decimal price, out int recordsAffected);
+}
+```
 
 ## Result Structures ##
 
@@ -118,30 +140,40 @@ However, if your results contain one-to-one or one-to-many mappings, you have to
 
 Here, we say that Recordset 0 (the first one) has a OneToOne<Beer, Glass> relationship:
 
+```c#
 	[Recordset(0, typeof(Beer), typeof(Glass))]
 	List<Beer> GetBeer();
+```
 
 Here, we say that the second recordset has a OneToOne<Beer, Glass> relationship. Note that we don't specify the format of Recordset 0, so Insight knows that it just contains wine.
 
-	[Recordset(1, typeof(Beer), typeof(Glass))]
-	Results<Wine, Beer> GetBeer();
+```c#
+[Recordset(1, typeof(Beer), typeof(Glass))]
+Results<Wine, Beer> GetBeer();
+```
 
 Here, we say that the second recordset has a one-to-many relationship. Insight will automatically read in the list of glasses and attempt to add them to the proper beer.
 
-	[Recordset(1, typeof(Glass), IsChild=true)]
-	List<Beer> GetBeer();
+```c#
+[Recordset(1, typeof(Glass), IsChild=true)]
+List<Beer> GetBeer();
+```
 
 If you need to override the ID or Into fields, you can do that on the attribute:
 
-	[Recordset(1, typeof(Glass), IsChild=true, ID="BeerNumber", Into="Container")]
-	List<Beer> GetBeer();
+```c#
+[Recordset(1, typeof(Glass), IsChild=true, ID="BeerNumber", Into="Container")]
+List<Beer> GetBeer();
+```
 
 In this case, the `Recordset` attribute corresponds to adding the proper `Query.Returns` statement to your call.
 
 For composite keys, use the ID parameter for the parent keys, and GroupBy for the child keys. In many cases, this can also be auto-detected. 
 
-	[Recordset(1, typeof(Glass), IsChild=true, ID="BeerNumber,PourSize", GroupBy="BeerNumber,PourSize" Into="Container")]
-	List<Beer> GetBeer();
+```c#
+[Recordset(1, typeof(Glass), IsChild=true, ID="BeerNumber,PourSize", GroupBy="BeerNumber,PourSize" Into="Container")]
+List<Beer> GetBeer();
+```
 
 See [[Specifying Result Structures]] for details on how results structures are specified.
 
@@ -149,23 +181,27 @@ See [[Specifying Result Structures]] for details on how results structures are s
 
 The class that Insight generates also supports IDbConnection and IDbTransaction, so you can add those interfaces to your interface like this:
 
-	public interface IBeerRepository : IDbConnection, IDbTransaction
-	{
-		// blah
-	}
+```c#
+public interface IBeerRepository : IDbConnection, IDbTransaction
+{
+	// blah
+}
+```
 
 Then you can use the object in your using statements like this:
 
-	// this opens the connection and starts a transaction
-	// the using statement will dispose the connection automatically for you
-	using (var repo = connectionString.OpenWithTransactionAs<IBeerRepository>())
-	{
-		repo.InsertBeer(b1);
-		repo.InsertBeer(b2);
+```c#
+// this opens the connection and starts a transaction
+// the using statement will dispose the connection automatically for you
+using (var repo = connectionString.OpenWithTransactionAs<IBeerRepository>())
+{
+	repo.InsertBeer(b1);
+	repo.InsertBeer(b2);
 
-		// this is called on IDbTransaction
-		repo.Commit();
-	}
+	// this is called on IDbTransaction
+	repo.Commit();
+}
+```
 
 I don't think you can make transactional calls to the database with less code than this.
 
@@ -175,28 +211,32 @@ By default, `As<T>` will generate a single-threaded implementation. If you make 
 
 Example:
 
-	public async Task Multithreaded()
-	{
-		var ifoo = connection.As<IFoo>();
+```c#
+public async Task Multithreaded()
+{
+	var ifoo = connection.As<IFoo>();
 
-		var t1 = ifoo.FooAsync();
-		var t2 = ifoo.FooAsync();
-		Task.WaitAll(t1, t2);
-	}
+	var t1 = ifoo.FooAsync();
+	var t2 = ifoo.FooAsync();
+	Task.WaitAll(t1, t2);
+}
+```
 
 Here, we are starting two tasks calling methods on the same connection. There is nothing to prevent the system from trying to make both calls at the same time. This code will go *boom* at some point.
 
 To fix this, tell Insight to create a multi-threaded interface implementation by calling `AsParallel<T>` instead of `As<T>`:
 
-	public async Task Multithreaded()
-	{
-		// get a parallel-enabled interface
-		var ifoo = connection.AsParallel<IFoo>();
+```c#
+public async Task Multithreaded()
+{
+	// get a parallel-enabled interface
+	var ifoo = connection.AsParallel<IFoo>();
 
-		var t1 = ifoo.FooAsync();
-		var t2 = ifoo.FooAsync();
-		Task.WaitAll(t1, t2);
-	}
+	var t1 = ifoo.FooAsync();
+	var t2 = ifoo.FooAsync();
+	Task.WaitAll(t1, t2);
+}
+```
 
 A parallel interface will use a new connection for each method call. You don't have to worry about method calls conflicting anymore. The only difference is that parallel connections don't let you manage the connection lifetime with `Open` or use transactions with `OpenWithTransactionAs`.
 
@@ -215,7 +255,9 @@ When using password-based security, .NET will erase the password from your conne
 
 If you want your interfaces and objects to be private, you will have to expose the types to the dynamic assembly that Insight creates. You can do that with the InternalsVisibleTo attribute. Add this to your assembly:
 
-	[assembly: System.Runtime.CompilerServices.InternalsVisibleTo("Insight.Database")]
+```c#
+[assembly: System.Runtime.CompilerServices.InternalsVisibleTo("Insight.Database")]
+```
 
 Note that this doesn't work for private interfaces nested inside of a class. It only exposes top-level classes to Insight.
 
@@ -223,43 +265,51 @@ Note that this doesn't work for private interfaces nested inside of a class. It 
 
 If you need to change the mapping between your interface method and the stored procedure, you can add the SqlAttribute to the method:
 
-	public interface IBeerRepository
-	{
-		// since this is one word, Insight assumes this is a stored procedure
-		[Sql("MyOtherInsertProc")]
-		void InsertBeer(Beer beer);
-	}
+```c#
+public interface IBeerRepository
+{
+	// since this is one word, Insight assumes this is a stored procedure
+	[Sql("MyOtherInsertProc")]
+	void InsertBeer(Beer beer);
+}
+```
 
 And I guess *technically* if you don't want to bother with stored procedures at all, you can call SQL text directly:
 
-	public interface IBeerRepository
-	{
-		// since this is more than one word, Insight assumes this is a text call
-		[Sql("SELECT * FROM Beer WHERE type = @type")]
-		IList<Beer> GetBeerByType(string type);
-	}
+```c#
+public interface IBeerRepository
+{
+	// since this is more than one word, Insight assumes this is a text call
+	[Sql("SELECT * FROM Beer WHERE type = @type")]
+	IList<Beer> GetBeerByType(string type);
+}
+```
 
 Because, underneath it all, Insight is creating a class like this:
 
-	class Anonymous : DbConnectionWrapper, IBeerRepository
+```c#
+class Anonymous : DbConnectionWrapper, IBeerRepository
+{
+	public IList<Beer> GetBeerByType(string type)
 	{
-		public IList<Beer> GetBeerByType(string type)
-		{
-			return InnerConnection.QuerySql("SELECT * FROM Beer WHERE type = @type", new { type = type });
-		}
+		return InnerConnection.QuerySql("SELECT * FROM Beer WHERE type = @type", new { type = type });
 	}
+}
+```
 
 But seriously, why should you have to write that code at all?
 
 If you are using SQL Schemas, you can also apply the Schema to the class:
 
-	[Sql(Schema="MySchema")]
-	public interface IBeerRepository
-	{
-		// this evaluates to MySchema.MyOtherInsertProc
-		[Sql("MyOtherInsertProc")]
-		void InsertBeer(Beer beer);
-	}
+```c#
+[Sql(Schema="MySchema")]
+public interface IBeerRepository
+{
+	// this evaluates to MySchema.MyOtherInsertProc
+	[Sql("MyOtherInsertProc")]
+	void InsertBeer(Beer beer);
+}
+```
 
 ## Special Parameters ##
 
@@ -267,69 +317,77 @@ In some cases, you may need to control some of the other [[Common Method Paramet
 
 NOTE: both the name *and* the type must match:
 
-	public interface IBeerRepository
-	{
-		// commandTimeout is passed to the framework
-		void InsertBeer(Beer beer, int? commandTimeout);
-	
-		// cancellationToken is passed to the framework
-		Task GetBeerByType(string type, CancellationToken? cancellationToken);
-	}
+```c#
+public interface IBeerRepository
+{
+	// commandTimeout is passed to the framework
+	void InsertBeer(Beer beer, int? commandTimeout);
+
+	// cancellationToken is passed to the framework
+	Task GetBeerByType(string type, CancellationToken? cancellationToken);
+}
+```
 
 ## Abstract Class Implementation ##
 
 Insight can also implement an abstract class for you. That way, you can create a repository object with some of your code, and still leave the boilerplate for Insight. If you pass an abstract class as the type for `.As` or `.AsParallel`, Insight will implement any unimplemented methods.
 
-	public abstract class BeerRepository
+```c#
+public abstract class BeerRepository
+{
+	// this is implemented by insight
+	public abstract void InsertBeer(Beer beer);
+
+	public Beer MakeBeer(string name)
 	{
-		// this is implemented by insight
-		public abstract void InsertBeer(Beer beer);
-
-		public Beer MakeBeer(string name)
-		{
-			var beer = new Beer(name);
-			InsertBeer(beer);
-			return beer;
-		}
+		var beer = new Beer(name);
+		InsertBeer(beer);
+		return beer;
 	}
+}
 
-	var repo = connection.AsParallel<BeerRepository>();
+var repo = connection.AsParallel<BeerRepository>();
+```
 
 If your code needs access to the connection, simply define a GetConnection method. Insight will fill it in:
 
-	public abstract class BeerRepository
+```c#
+public abstract class BeerRepository
+{
+	// this is implemented by insight
+	public abstract IDbConnection GetConnection();
+
+	public Beer MakeBeer(string name)
 	{
-		// this is implemented by insight
-		public abstract IDbConnection GetConnection();
-
-		public Beer MakeBeer(string name)
-		{
-			return GetConnection().Query<Beer>("beerify", name);
-		}
+		return GetConnection().Query<Beer>("beerify", name);
 	}
+}
 
-	var repo = connection.AsParallel<BeerRepository>();
+var repo = connection.AsParallel<BeerRepository>();
+```
 
 Note that in single-threaded mode, GetConnection will always return the same connection. In multi-threaded mode (AsParallel), it will return a new connection for each invocation. If you need to make multiple or transactional calls in your repository method, it's best to get the connection once:
 
-	public abstract class BeerRepository
-	{
-		// this is implemented by insight
-		public abstract IDbConnection GetConnection();
+```c#
+public abstract class BeerRepository
+{
+	// this is implemented by insight
+	public abstract IDbConnection GetConnection();
 
-		public Beer MakeBeer(string name)
+	public Beer MakeBeer(string name)
+	{
+		var connection = GetConnection();
+		using (var tx = connection.BeginTransaction())
 		{
-			var connection = GetConnection();
-			using (var tx = connection.BeginTransaction())
-			{
-				connection.Execute("somethingelse");
-				var beer = connection.Query<Beer>("beerify", name);
-				tx.Commit();
-				return beer;
-			}
+			connection.Execute("somethingelse");
+			var beer = connection.Query<Beer>("beerify", name);
+			tx.Commit();
+			return beer;
 		}
 	}
+}
 
-	var repo = connection.AsParallel<BeerRepository>();
+var repo = connection.AsParallel<BeerRepository>();
+```
 
 You may also want to derive your class from `DbConnectionWrapper`. Then you get the benefit of all of the DbConnection methods, but you lose support for `AsParallel`, and you might just be messing up encapsulation.
