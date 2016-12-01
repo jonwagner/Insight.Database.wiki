@@ -31,7 +31,10 @@ RetryStrategy.Default.IncrementalBackOff = new TimeSpan (0, 0, 0, 0, 100); // 10
 You can also hook the Retrying event on a per-strategy basis:
 
 ```c#
-RetryStrategy.Retrying += (sender, re) => { Console.WriteLine("Retrying. Attempt {0}", re.Attempt); };
+RetryStrategy.Retrying += (sender, re) => 
+{ 
+   Console.WriteLine("Retrying. Attempt {0}", re.Attempt); 
+};
 ```
 
 ## Advanced Strategies ##
