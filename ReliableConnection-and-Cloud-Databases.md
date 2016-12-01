@@ -8,32 +8,40 @@ Insight makes this process much simpler by introducing the ReliableConnection cl
 
 Just replace your `SqlConnection` with `ReliableConnection<SqlConnection>`.
 
-	using Insight.Database.Reliable;
+```c#
+using Insight.Database.Reliable;
 
-	var connection = new ReliableConnection<SqlConnection>(connectionString);
-	var results = connection.Query<Beer>("FindBeer", new { Name = "IPA" });
+var connection = new ReliableConnection<SqlConnection>(connectionString);
+var results = connection.Query<Beer>("FindBeer", new { Name = "IPA" });
+```
 
 ## Tweaking the RetryStrategy ##
 
 You also have access to the parameters of the RetryStrategy.
 
-	RetryStrategy.Default.MaxRetryCount = 5;
-	RetryStrategy.Default.MinBackOff = new TimeSpan (0, 0, 0, 0, 100); // 100 ms
-	RetryStrategy.Default.MaxBackOff = new TimeSpan (0, 0, 0, 1, 0); // 1 s
-	RetryStrategy.Default.IncrementalBackOff = new TimeSpan (0, 0, 0, 0, 100); // 100 ms
+```c#
+RetryStrategy.Default.MaxRetryCount = 5;
+RetryStrategy.Default.MinBackOff = new TimeSpan (0, 0, 0, 0, 100); // 100 ms
+RetryStrategy.Default.MaxBackOff = new TimeSpan (0, 0, 0, 1, 0); // 1 s
+RetryStrategy.Default.IncrementalBackOff = new TimeSpan (0, 0, 0, 0, 100); // 100 ms
+```
 
 ## Retrying Event ##
 
 You can also hook the Retrying event on a per-strategy basis:
 
-	RetryStrategy.Retrying += (sender, re) => { Console.WriteLine("Retrying. Attempt {0}", re.Attempt); };
+```c#
+RetryStrategy.Retrying += (sender, re) => { Console.WriteLine("Retrying. Attempt {0}", re.Attempt); };
+```
 
 ## Advanced Strategies ##
 
 You can create multiple RetryStrategies and pass them into your ReliableConnection if you need different ones.
 
-	var strategy = new RetryStrategy();
-	var connection = new ReliableConnection<SqlConnection>(connectionString, strategy);
+```c#
+var strategy = new RetryStrategy();
+var connection = new ReliableConnection<SqlConnection>(connectionString, strategy);
+```
 
 For more advanced retry strategies, you could implement your own IRetryStrategy, but it's pretty complicated. 
 
