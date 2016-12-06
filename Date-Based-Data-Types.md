@@ -46,29 +46,37 @@ Read: [Working with Time Spans and Durations in SQL Server](http://www.sqlteam.c
 
 Since datetime is based on "days since 1/1/1900", SQL allows you to convert from ints to datetime.
 
-	DECLARE @t [int] = 1
-	DECLARE @datetime [datetime] = @t
-	PRINT @datetime
-	-- prints Jan  2 1900 12:00AM
+```sql
+DECLARE @t [int] = 1
+DECLARE @datetime [datetime] = @t
+PRINT @datetime
+-- prints Jan  2 1900 12:00AM
 
-	DECLARE @d1 [datetime] = '2/3/1982 04:05:06'
-	DECLARE @d2 [datetime] = 1
-	PRINT @d1 + @d2
-	-- prints Feb  4 1982  4:05AM
+DECLARE @d1 [datetime] = '2/3/1982 04:05:06'
+DECLARE @d2 [datetime] = 1
+PRINT @d1 + @d2
+-- prints Feb  4 1982  4:05AM
+```
 
 Since you can add datetimes and SQL just adds the dates, you can use datetime as a long timespan.
 
 That's why when Insight.Database converts from .NET TimeSpan to SQL datetime, it offsets by 1/1/1900. You can then roundtrip your Timespans like this test case:
 
-	CREATE PROC TimeAdd @t [datetime], @add [datetime] AS SELECT @t + @add
+```sql
+CREATE PROC TimeAdd @t [datetime], @add [datetime] AS SELECT @t + @add
+```
 
-	// make a time and a span and add them
-	DateTime now = new DateTime (1970, 2, 1, 1, 0, 5);
-	TimeSpan adjust = new TimeSpan(1, 0, 0);
+```c#
+// make a time and a span and add them
+DateTime now = new DateTime (1970, 2, 1, 1, 0, 5);
+TimeSpan adjust = new TimeSpan(1, 0, 0);
 
-	var time = connection.ExecuteScalar<DateTime>("TimeAdd", new { t = now, add = adjust });
-	Assert.AreEqual(now + adjust, time);
+var time = connection.ExecuteScalar<DateTime>("TimeAdd", new { t = now, add = adjust });
+Assert.AreEqual(now + adjust, time);
+```
 
 The above also works if your proc uses the time type but the type parameter is limited to a 24-hour period.
 
-	CREATE PROC TimeAdd @t [datetime], @add [time] AS SELECT @t + @add
+```sql
+CREATE PROC TimeAdd @t [datetime], @add [time] AS SELECT @t + @add
+```
