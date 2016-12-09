@@ -11,16 +11,20 @@ CreateCommand lets you create a DbCommand object from the name of a procedure an
 **NOTE: CreateCommand does NOT support auto-open, so you need to open the connection yourself.**
 
 
-	using (SqlConnection connection = Database.Open())
-	{
-		IDbCommand command = connection.CreateCommand("FindBeer", new { Name = "IPA" });
-	}
+```c#
+using (SqlConnection connection = Database.Open())
+{
+	IDbCommand command = connection.CreateCommand("FindBeer", new { Name = "IPA" });
+}
 
-	// do something with the command
+// do something with the command
+```
 
 CreateCommandSql is the same, but defaults the command type to CommandType.Text.
 
-	using (SqlConnection connection = Database.Open())
-	{
-		IDbCommand command = connection.CreateCommandSql("SELECT * FROM Beer WHERE Name = @Name", new { Name = "IPA" });
-	}
+```c#
+using (SqlConnection connection = Database.Open())
+{
+	IDbCommand command = connection.CreateCommandSql("SELECT * FROM Beer WHERE Name = @Name", new { Name = "IPA" });
+}
+```
