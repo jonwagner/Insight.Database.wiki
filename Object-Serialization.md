@@ -108,17 +108,29 @@ If you have a need for custom serialization, you can create your own object seri
 ```c#
 public class MyDbObjectSerializer : DbObjectSerializer
 {
+        public override bool CanSerialize(Type type, DbType dbType)
+        {
+            return type == typeof(MyDbObject);
+        }
+
+        public override bool CanDeserialize(Type sourceType, Type targetType)
+        {
+            return targetType == typeof(MyDbObject);
+        }
+
 	public override object SerializeObject(Type type, object o)
 	{
-		return object.ConvertToString();
+	    return object.ConvertToString();
 	}
 
 	public override object DeserializeObject(Type type, object encoded)
 	{
-		return encoded.ConvertToObject();
+            return encoded.ConvertToObject();
 	}
 }
 ```
+
+
 
 It's also possible to do a binary serializer by overriding additional methods.
 
