@@ -1,5 +1,14 @@
 # Change Log #
 
+## v5.2.9 ##
+
+Bugfix release.
+
+* FIX: #242 - custom retry strategies now work with parallel connections.
+* FIX: #263 - fixed NullReferenceException when using an unmapped field in a CustomMapper
+* FIX: #292 - structures with custom serializers now work with table-valued parameters.
+* Numerous build & nuget fixes for updated tooling.
+
 ## v5.2.8 ##
 
 Bugfix release, with many thanks to Kevin Callahan, Bojan Resnik, Jaxel Rojas, and Keith Lawrence for fixes and testing.
