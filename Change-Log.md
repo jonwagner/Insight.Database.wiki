@@ -1,5 +1,33 @@
 # Change Log #
 
+## v6.0 (Unreleased) ##
+
+* Added MIT License option.
+* Upgraded dependencies and drivers to latest versions.
+
+Breaking Changes requiring recompilation:
+
+* Changed the way CancellationToken is defaulted as a parameter.
+* DB2 - only the x64 driver is supported.
+* Oracle - only the x64 driver is supported.
+
+Breaking Changes:
+
+* FIX: #211 - DbNull no longer automatically converts to default(T) for non-nullable types.
+* Removed compatibility shim for Insight v3.x.
+* Removed the mono build target (it never was functional). Hopefully with .NET Standard, we'll be able to support it in the future.
+* Dynamic Assemblies have been renamed to avoid debugger conflicts. If Insight is accessing private fields in your objects, you need to change to `[assembly:InternalsVisibleTo("Insight.Database.DynamicAssembly")]`
+* Postgres - Upgraded Postgres libraries have changes to the bulk copy functionality.
+* Postgres - Upgraded Postgres libraries no longer support .NET 4.0 and earlier.
+* Postgres - Npgsql libraries no longer automatically deference refcursors when returning multiple result sets.
+* Oracle Native libraries are no longer supported
+* Sybase ASE is no longer supported until they post nuget packages
+
+## v5.2.10 ##
+
+* FIX: #322 - allow interfaces derived from IDbConnection or IDbTransaction to be used with AsParallel.
+
+
 ## v5.2.9 ##
 
 Bugfix release.

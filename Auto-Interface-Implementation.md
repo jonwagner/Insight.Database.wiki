@@ -37,6 +37,21 @@ Insight implements the interface for you automatically, and you can just call th
 	var results = i.GetBeerByType("ipa");
 ```
 
+## Tuple Support ##
+
+Starting with Insight 6.0 + C#7 + .NET 4.5, you can use named tuples for return values of your interfaces.
+
+```c#
+	public interface IHandleTuples
+	{
+		[Sql("SELECT one=1, two=2")]
+		List<(int one, int two)> GetTuples();
+
+		[Sql("SELECT one=1, two=2")]
+		(int one, int two) GetTuple();
+	}
+```
+
 ## Method Mapping ##
 
 When generating the implementation of the interface, Insight uses the DbConnection extension methods. It maps the interface methods by the return type using the following rules:
