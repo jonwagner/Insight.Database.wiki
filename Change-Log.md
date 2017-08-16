@@ -2,6 +2,7 @@
 
 ## v6.0 ##
 
+* Support for .Net Standard 2.0.
 * Added MIT License option.
 * Upgraded dependencies and drivers to latest versions.
 
