@@ -1,6 +1,6 @@
 # Change Log #
 
-## v6.0 (Unreleased) ##
+## v6.0 ##
 
 * Added MIT License option.
 * Upgraded dependencies and drivers to latest versions.
