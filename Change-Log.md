@@ -1,5 +1,12 @@
 # Change Log #
 
+## v6.1 ##
+
+* Drops support for NET35 and NET40.
+* Fixes #339 - case-insensitive comparison in non-English locales.
+* Fixes #336 - exceptions are now properly unwrapped from AggregateExceptions.
+* Fixes #333 - upgrades ValueTuple to v4.4 with support for NET47.
+
 ## v6.0 ##
 
 * Support for .Net Standard 2.0.
