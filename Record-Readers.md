@@ -56,10 +56,14 @@ Insight will split up the result set as follows:
 
 1. Go through each column from left to right (or 0 to n).
 1. If the column maps to a property of the first class (Serving), then map it.
-1. If the column does not map to the first class, and the column maps to the second class, then the second class must be starting.
+1. If the column does not map to the first class but maps to the next class, then it is assumed that:
+ * The next class must be starting and all subsequent mappings will map to that class.
+ * There are no further attempts to map to to the previous class again, even if there are column matches.
 1. Repeat until the columns are exhausted.
 
-Note that you can repeat types if you return multiple objects of a given type. So `<Serving, Beer, Beer, Glass>` might be acceptable for a half-and-half.
+ Notes
+ * You can repeat types if you return multiple objects of a given type. So `<Serving, Beer, Beer, Glass>` might be acceptable for a half-and-half.
+ * The splitting is dependent on column order and assumes that all columns for a given object are adjacent.
 
 ## Customizing Column Division ##
 
@@ -79,6 +83,8 @@ Then pass your own mapping into Query.Returns:
 var list = connection.Query(...
 	Query.Returns(mapping);
 ```
+
+Please note that this does **_not_** mean your columns can be randomly ordered; the column-adjacency caveats from above still apply.
 
 ## Assembling the Object Graph ##
 
