@@ -64,7 +64,9 @@ If you almost always return two objects together, you can put a `RecordsetAttrib
 class Beer { ... }
 ```
 
-## One To Many Relationships ##
+For further information on the mechanics of One-To-One relationships, see [[Record Readers]].
+
+## One-To-Many Relationships ##
 
 Here's where we start to get tricky. For anything advanced, we need to specify the structure that the query returns:
 
@@ -185,6 +187,7 @@ Here:
 
 Other Notes:
 
+* When specifying One-To-One structures, column order matters. See [[Record Readers]] for details.
 * The way it's coded, it's possible for more than one parent to have a given ID, so it's actually possible to return many-to-many mappings. Woot. 
 
 ## Composite Keys ##
