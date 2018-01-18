@@ -20,17 +20,17 @@ However, for some project configurations (e.g. add-ins or class libraries create
 If you get this in your project, you can force Insight to load a particular provider by calling the RegisterProvider method on the database provider.
 
 For example:
-
+```c#
 	using Insight.Database;
 
 	// at some point in application startup...
 	SqlInsightDbProvider.RegisterProvider();
-
+```
 Or:
-
+``` c#
 	using Insight.Database.Providers.MySql;
 
 	// at some point in application startup...
 	MySqlInsightDbProvider.RegisterProvider();
-
+```
 See [[Insight and Data Providers]] for the list of providers.  And see [[Hello World]] if you are ready to run some code.
