@@ -86,4 +86,4 @@ Let's create a very simple example that puts all of the code together and works 
 
 Not sure how it all works?  The Connections, Execute, and Getting Results sections explain it all.
 
-Want to do all this with even less code?   Read [[https://github.com/kevinsea/wiki-test/wiki/Auto-Interface-Implementation]]
+Want to do all this with even less code?   Read [[https://github.com/jonwagner/Insight.Database/wiki/Auto-Interface-Implementation]]
