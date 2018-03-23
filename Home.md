@@ -1,7 +1,8 @@
 **Insight.Database** is a fast, lightweight, (and dare we say awesome) micro-orm for .NET.
 
-It's available as a [NuGet Package](http://www.nuget.org/packages/Insight.Database/).
+It's available as a [NuGet Package](http://www.nuget.org/packages/Insight.Database/), install with:
 
+    PM> Install-Package Insight.Database
 
 ## Why You Want Insight.Database ##
 It **just works**...
