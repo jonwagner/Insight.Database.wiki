@@ -1,5 +1,12 @@
 # Change Log #
 
+## v6.2 ##
+* Added support for [OracledManaged.Core](https://www.nuget.org/packages/Insight.Database.Providers.OracleManaged.Core/).
+* Added [Sybase ASE](https://www.nuget.org/packages/Insight.Database.Providers.SybaseAse/) support.
+* Adds the feature as reported on # 354 - Add TVP cache support for dynamic sql statements.
+* Fixes # 353 - parent/child support for mySql.
+* Fixes # 350 - DbType override to override default of NVarChar and use VarChar type.
+
 ## v6.1 ##
 
 * Drops support for NET35 and NET40.
