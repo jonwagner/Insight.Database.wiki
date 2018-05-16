@@ -2,7 +2,9 @@ It's easy to get started with Insight.Database.
 
 1. Add Insight.Database [Nuget Package](http://www.nuget.org/packages/Insight.Database) to your project.  From the Package Manager Console its:
 
-    `PM> Install-Package Insight.Database`
+```powershell
+PM> Install-Package Insight.Database
+```
 
 2. If you're using a database other than SQL Server, get the proper provider package (e.g. Insight.Database.Providers.MySql.
 3. Import the extensions into your code by adding `using Insight.Database;`
