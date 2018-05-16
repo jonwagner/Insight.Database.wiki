@@ -2,7 +2,9 @@
 
 It's available as a [NuGet Package](http://www.nuget.org/packages/Insight.Database/), install with:
 
-    PM> Install-Package Insight.Database
+```powershell
+PM> Install-Package Insight.Database
+```
 
 ## Why You Want Insight.Database ##
 It **just works**...
