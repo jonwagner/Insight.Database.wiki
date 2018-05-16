@@ -6,10 +6,12 @@ Not any more! Insight will now generate the code to call the database for you. F
 
 ```sql
 	CREATE PROC InsertBeer @type varchar(128), @description varchar(128) AS
-		INSERT INTO Beer (Type, Description) OUTPUT inserted.ID
+		INSERT INTO Beer (Type, Description) 
+                        OUTPUT inserted.ID
 			VALUES (@type, @description)
 	GO
-	CREATE PROC GetBeerByType @type [varchar] AS SELECT * FROM Beer WHERE Type = @type 
+	CREATE PROC GetBeerByType @type [varchar] AS 
+                SELECT * FROM Beer WHERE Type = @type 
 	GO
 ```
 
