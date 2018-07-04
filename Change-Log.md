@@ -1,6 +1,7 @@
 # Change Log #
 
 ## v6.2 ##
+* Added support for Mini Profiler v4.
 * Added support for [OracledManaged.Core](https://www.nuget.org/packages/Insight.Database.Providers.OracleManaged.Core/).
 * Added [Sybase ASE](https://www.nuget.org/packages/Insight.Database.Providers.SybaseAse/) support.
 * Adds the feature as reported on # 354 - Add TVP cache support for dynamic sql statements.
