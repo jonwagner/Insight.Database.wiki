@@ -11,20 +11,26 @@ NOTE: if you map two source properties to the same target value, the behavior is
 
 ## FastExpando.Mutate ##
 
-			var mapping = new Dictionary<string, string>() { { "Name", "TheName" } };
+```c#
+var mapping = new Dictionary<string, string>() { { "Name", "TheName" } };
 
-			dynamic beer = Database.Connection().QuerySql("SELECT * FROM Beer WHERE Name = @Name", new { Name = "IPA" }).First();
-			beer.Mutate(mapping);
-			Console.WriteLine(beer.TheName);
+dynamic beer = Database.Connection().QuerySql("SELECT * FROM Beer WHERE Name = @Name", new { Name = "IPA" }).First();
+beer.Mutate(mapping);
+Console.WriteLine(beer.TheName);
+```
 
 ## FastExpando.Transform ##
 
-			dynamic beer = Database.Connection().QuerySql("SELECT * FROM Beer WHERE Name = @Name", new { Name = "IPA" }).First().Transform(mapping);
-			Console.WriteLine(beer.TheName);
+```c#
+dynamic beer = Database.Connection().QuerySql("SELECT * FROM Beer WHERE Name = @Name", new { Name = "IPA" }).First().Transform(mapping);
+Console.WriteLine(beer.TheName);
+```
 
 ## Transforming a List ##
 
 IEnumerable<FastExpando> also supports transforming the objects while enumerating:
 
-			foreach (dynamic beer in Database.Connection().QuerySql("SELECT * FROM Beer WHERE Name = @Name", new { Name = "IPA" }).Transform(mapping))
-				Console.WriteLine(beer.TheName);
+```c#
+foreach (dynamic beer in Database.Connection().QuerySql("SELECT * FROM Beer WHERE Name = @Name", new { Name = "IPA" }).Transform(mapping))
+	Console.WriteLine(beer.TheName);
+```
