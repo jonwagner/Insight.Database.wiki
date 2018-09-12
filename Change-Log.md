@@ -1,5 +1,25 @@
 # Change Log #
 
+## v6.2.4 ##
+* Support for parsing parent/child relationships out of a single recordset. See [#378](https://github.com/jonwagner/Insight.Database/issues/378) for a description
+* Async versions of AsEnumerableAsync and ForEachAsync, and cancellation support in ToListAsync
+* Fixed custom serialization issue #377
+
+## v6.2.3 ##
+* Fixes OLEDB parameter processing
+* Updates System.Data.Odbc reference
+* Adds UsingTransaction extension methods for connection wrappers (#370)
+* Updates MiniProfiler support to v4.0
+* Removes unnecessary sqlclient dependencies from projects
+
+## v6.2.2 ##
+* Addresses issue #366 - multi-level children in generated interfaces
+
+## v6.2.1 ##
+* Updates MySqlConnector for 0.40.3
+* Updates MySql to v8.x driver
+* Fixes #364 - issue with nullable enums
+
 ## v6.2 ##
 * Added support for Mini Profiler v4.
 * Added support for [OracledManaged.Core](https://www.nuget.org/packages/Insight.Database.Providers.OracleManaged.Core/).
