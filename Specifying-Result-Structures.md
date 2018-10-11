@@ -323,10 +323,31 @@ This can be handled with the query below. Note that we do NOT return the parent 
 
 Now we use the `SingleReader` to get a single record, and the `ThenChildren` extension method to put the children in it:
 
-```sql
+```c#
  	var results = c.Query(proc, params,
 		Query.ReturnsSingle<Order>()
 	    	.ThenChildren(Some<Sampler>.Records);
 ```
+
+## Multiple Parent, Children using a single Result Set ##
+
+From [v6.2.4](https://github.com/jonwagner/Insight.Database/wiki/Change-Log#v624) onwards, Insight allows the construction of a Parent, Child relationship using a single result set using the Together clause, given the following query:
+
+```sql
+SELECT o.*, s.* 
+FROM Order o 
+INNER JOIN Sampler s  
+   ON o.OrderId = s.OrderId
+WHERE OrderId=1
+```
+
+We can populate both the Order poco and the Sampler poco using the following clause:
+
+```c#
+using Insight.Database.Structure //We need this namespace to use Together
+
+var results = c.Query(proc, params, Query.Returns(Together<Order, Sampler>.Records));
+``` 
+Insight will split by the Parent Id, the records (in this scenario OrderId). 
 
 [[Customizing Object Mapping]] - BACK || NEXT- [[Record Readers]]
