@@ -331,7 +331,7 @@ Now we use the `SingleReader` to get a single record, and the `ThenChildren` ext
 
 ## Multiple Parent, Children using a single Result Set ##
 
-From [v6.2.4](https://github.com/jonwagner/Insight.Database/wiki/Change-Log#v624) onwards, Insight allows the construction of a Parent, Child relationship using a single result set using the Together clause, given the following query:
+From version [6.2.4](https://github.com/jonwagner/Insight.Database/wiki/Change-Log#v624) onwards, Insight allows the construction of a Parent, Child relationship using a single result set using the Together clause, given the following query:
 
 ```sql
 SELECT o.*, s.* 
