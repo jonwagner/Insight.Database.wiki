@@ -346,7 +346,8 @@ We can populate both the Order poco and the Sampler poco using the following cla
 ```c#
 using Insight.Database.Structure //We need this namespace to use Together
 
-var results = c.Query(proc, params, Query.Returns(Together<Order, Sampler>.Records));
+var results = c.Query(proc, params, 
+         Query.Returns(Together<Order, Sampler>.Records));
 ``` 
 Insight will split by the Parent Id, the records (in this scenario OrderId). 
 
