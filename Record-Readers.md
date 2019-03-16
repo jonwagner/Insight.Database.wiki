@@ -59,7 +59,7 @@ Insight will split up the result set as follows:
 1. If the column does not map to the first class but maps to the next class, then it is assumed that:
  * The next class must be starting and all subsequent mappings will map to that class.
  * There are no further attempts to map to to the previous class again, even if there are column matches.
-1. Repeat until the columns are exhausted.
+4. Repeat until the columns are exhausted.
 
  Notes
  * You can repeat types if you return multiple objects of a given type. So `<Serving, Beer, Beer, Glass>` might be acceptable for a half-and-half.
