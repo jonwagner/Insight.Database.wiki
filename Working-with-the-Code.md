@@ -1,1 +1,1 @@
-See [Building.txt](../blob/master/Building.txt) for instructions on setting up the solution to build.
+See [Building.md](../blob/master/Building.md) for instructions on setting up the solution to build.
