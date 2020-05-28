@@ -328,6 +328,29 @@ public interface IBeerRepository
 }
 ```
 
+For certain scenarios, you might need Insight to ignore variables declared inline, consider the following scenario:
+
+```c#
+public interface IBeerRepository
+{
+        //This will not work on Insight
+	[Sql(@"DECLARE @ibu float = 40.0
+	SELECT * FROM Beer WHERE type = @type AND Ibu <= @ibu")]
+	IList<Beer> GetBeerByTypeWithLowIbu(string type);
+}
+```
+
+But this will error, since Insight expects to map both variables @ibu and @type. The solution is to add /*NOBIND*/ on the declaration of the variable:
+
+```c#
+public interface IBeerRepository
+{
+	[Sql(@"DECLARE /*NOBIND*/ @ibu float = 40.0
+	SELECT * FROM Beer WHERE type = @type AND Ibu <= /*NOBIND*/ @ibu")]
+	IList<Beer> GetBeerByTypeWithLowIbu(string type);
+}
+```
+
 ## Special Parameters ##
 
 In some cases, you may need to control some of the other [[Common Method Parameters]] like `commandTimeout` dynamically. If you add a parameter that matches the common parameter, Insight will pass that along to the framework rather than to the stored procedure.
