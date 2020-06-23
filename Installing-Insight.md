@@ -6,7 +6,7 @@ It's easy to get started with Insight.Database.
 PM> Install-Package Insight.Database
 ```
 
-2. If you're using a database other than SQL Server, get the proper provider package (e.g. Insight.Database.Providers.MySql.
+2. If you're using a database other than SQL Server, get the proper provider package (e.g. Insight.Database.Providers.MySql).
 3. Import the extensions into your code by adding `using Insight.Database;`
 4. Register the provider for your database (see below). 
 5. Write code.
