@@ -1,5 +1,13 @@
 # Change Log #
 
+## v8.0.0 ##
+* Support for .NET 8.0.
+
+Breaking Changes:
+
+* Dropped support for older .NET versions. If you need a build for an older, but still supported framework, please open an issue.
+* Dropped support for DB2, Sybase, Glimpse, MiniProfiler. If you need these brought back, please open an issue and we'll attempt to update the provider for .NET 8.0. Note that many of these do not have updated packages for .NET 8.0.
+
 ## v6.2.4 ##
 * Support for parsing parent/child relationships out of a single recordset. See [#378](https://github.com/jonwagner/Insight.Database/issues/378) for a description
 * Async versions of AsEnumerableAsync and ForEachAsync, and cancellation support in ToListAsync
